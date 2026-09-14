@@ -134,54 +134,63 @@ bookingTabs.forEach(tab => {
 
 /* ================= SEARCH ================= */
 
-const searchButton = document.querySelector(".search-btn");
+const quickSearchForm = document.getElementById("quickSearchForm");
+const searchStatus = document.getElementById("searchStatus");
+const searchDate = document.getElementById("searchDate");
 
-searchButton.addEventListener("click", () => {
+// Set this to the URL of your booking/supplier API when it is ready.
+// The endpoint must return JSON such as: { "available": true, "message": "..." }.
+const availabilityApiUrl = "";
 
-    const from = document.querySelector(
-        '.input-box:nth-of-type(1) input'
-    ).value;
+searchDate.min = new Date().toISOString().split("T")[0];
 
-    const to = document.querySelector(
-        '.input-box:nth-of-type(2) input'
-    ).value;
+function setSearchStatus(message, state = "") {
+    searchStatus.textContent = message;
+    searchStatus.className = `search-status ${state}`;
+}
 
-    if (!from || !to) {
+quickSearchForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
 
-        alert(
-            "Please enter your departure city and destination."
+    if (!quickSearchForm.reportValidity()) return;
+
+    const formData = new FormData(quickSearchForm);
+    const from = formData.get("from");
+    const destination = formData.get("destination");
+    const date = formData.get("travel_date");
+
+    if (!availabilityApiUrl) {
+        setSearchStatus(
+            `Live availability has not been connected yet. Your request is ${from} to ${destination} on ${date}; contact Prime Travel to confirm it.`,
+            "is-error"
         );
-
         return;
-
     }
 
-    alert(
-        `Thank you! We will help you find travel options from ${from} to ${to}.`
-    );
+    setSearchStatus("Checking live availability...");
 
+    try {
+        const query = new URLSearchParams({ from, destination, date });
+        const response = await fetch(`${availabilityApiUrl}?${query}`);
+
+        if (!response.ok) throw new Error("Availability service did not respond.");
+
+        const result = await response.json();
+        setSearchStatus(
+            result.message || (result.available ? "Available for the selected date." : "Not available for the selected date."),
+            result.available ? "is-available" : "is-unavailable"
+        );
+    } catch (error) {
+        setSearchStatus("We could not check availability right now. Please try again or contact Prime Travel.", "is-error");
+    }
 });
 
 
 /* ================= CONTACT FORM ================= */
 
-const contactForm = document.getElementById("contactForm");
-
-contactForm.addEventListener("submit", (event) => {
-
-    event.preventDefault();
-
-    const name = contactForm.querySelector(
-        'input[type="text"]'
-    ).value;
-
-    alert(
-        `Thank you ${name}! Your inquiry has been received. Prime Travel will contact you shortly.`
-    );
-
-    contactForm.reset();
-
-});
+// The contact form posts directly to FormSubmit, which emails every named field
+// to the address in its action attribute. FormSubmit sends a one-time activation
+// email to that inbox on the first submission.
 
 
 /* ================= CURRENT YEAR ================= */
@@ -203,7 +212,7 @@ document.getElementById("year").textContent =
    252611234567
 */
 
-const whatsappNumber = "252610000000";
+const whatsappNumber = "252619280126";
 
 const whatsappMessage =
     encodeURIComponent(

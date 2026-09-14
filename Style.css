@@ -422,6 +422,24 @@ button {
     padding: 20px;
 }
 
+.search-status {
+    grid-column: 1 / -1;
+    min-height: 18px;
+    margin: 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.search-status.is-available {
+    color: #087443;
+}
+
+.search-status.is-unavailable,
+.search-status.is-error {
+    color: #b42318;
+}
+
 .input-box label,
 .form-group label {
     display: block;
